@@ -16,10 +16,10 @@ export default function Home() {
         </div>
 
         <div className="flex gap-3">
-          <a href="#analyze" className="hidden sm:block px-5 py-2 text-indigo-600 font-semibold">
+          <a href="/login" className="hidden sm:block px-5 py-2 text-indigo-600 font-semibold">
             Login
           </a>
-          <a href="#analyze" className="bg-indigo-600 text-white px-5 py-2 rounded-lg">
+          <a href="/login" className="bg-indigo-600 text-white px-5 py-2 rounded-lg">
             Get Started
           </a>
         </div>
@@ -44,7 +44,7 @@ export default function Home() {
         </p>
 
         <div className="flex justify-center gap-4 mt-9 flex-wrap">
-          <a href="#analyze" className="bg-indigo-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-indigo-700">
+          <a href="/login" className="bg-indigo-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-indigo-700">
             Analyse Your Offer →
           </a>
 
@@ -156,9 +156,9 @@ export default function Home() {
         <p className="mt-5 text-indigo-100">
           Start building awareness before accepting your next offer.
         </p>
-        <p className="mt-6 text-sm text-indigo-200">
-          Offer analysis functionality coming in our next development phase.
-        </p>
+        <a href="/login" className="inline-block mt-7 bg-white text-indigo-700 px-8 py-3 rounded-xl font-semibold hover:bg-indigo-50">
+          Login to Get Started →
+        </a>
       </section>
 
       {/* Footer */}
