@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OfferLens AI – AI-Powered Job Offer Safety Checker
 
-## Getting Started
+OfferLens AI is an AI-powered web application that helps students and job seekers assess the potential risks associated with job and internship offers.
 
-First, run the development server:
+Users can enter company and job offer details to receive an AI-generated risk assessment, including a risk score, warnings, recommendations, and an explanation.
+
+## Live Demo
+
+https://offer-lens-ai-nine.vercel.app/
+
+## Features
+
+- **AI-Powered Offer Analysis:** Analyzes job and internship offer details using Google Gemini AI.
+- **Risk Score:** Provides a risk score and risk level.
+- **Warning Detection:** Highlights potentially suspicious signs in an offer.
+- **Recommendations:** Provides suggestions to help users evaluate an offer.
+- **Company Website Format Check:** Checks the format of the provided website URL.
+- **User Authentication:** Supports signup, login, and logout.
+- **Analysis History:** Saves and displays previous analyses.
+- **Dashboard:** Displays total analyses and risk-level statistics.
+- **Delete Analysis:** Allows users to delete saved analysis records.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| Styling | Tailwind CSS |
+| Backend | Next.js API Routes |
+| Database | Supabase |
+| Authentication | Supabase Auth |
+| AI Integration | Google Gemini API |
+| Deployment | Vercel |
+| Version Control | Git and GitHub |
+
+## How It Works
+
+1. User logs into the application.
+2. User enters job offer details such as company name, job role, website, and offer description.
+3. The application sends the details to the backend.
+4. Google Gemini AI analyzes the submitted information.
+5. The application displays the risk score, warnings, recommendations, and explanation.
+6. The user can save the analysis.
+7. Saved results can be viewed in the History page and Dashboard.
+
+## Project Structure
+
+```text
+offerLens-ai/
+├── public/
+├── src/
+│   ├── app/
+│   │   ├── analyze/
+│   │   ├── api/
+│   │   ├── dashboard/
+│   │   ├── history/
+│   │   ├── login/
+│   │   └── page.tsx
+│   └── utils/
+│       └── supabase/
+├── package.json
+└── README.md
+```
+
+## Run Locally
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/Sathiyapriya1803/offerLens-ai.git
+```
+
+2. Navigate to the project:
+
+```bash
+cd offerLens-ai
+```
+
+3. Install dependencies:
+
+```bash
+npm install
+```
+
+4. Configure the required Supabase and Gemini API environment variables in `.env.local`.
+
+5. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+6. Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Important Disclaimer
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+OfferLens AI provides AI-generated risk assessments based on the information submitted by users. Its website check validates URL format only; it does not independently verify company registration, recruiter identity, or business legitimacy.
 
-## Learn More
+Users should independently verify job offers before sharing personal information or making payments.
 
-To learn more about Next.js, take a look at the following resources:
+## Developer
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Sathiyapriya R**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+GitHub: https://github.com/Sathiyapriya1803
 
-## Deploy on Vercel
+## Future Enhancements
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- More advanced company verification.
+- Additional job scam detection methods.
+- Improved analysis accuracy.
+- Enhanced user experience and reporting.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+**OfferLens AI – Helping job seekers make safer career decisions.**
