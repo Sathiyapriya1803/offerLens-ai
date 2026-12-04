@@ -15,6 +15,26 @@ export async function POST(request: Request) {
       );
     }
 
+    // Check the supplied website format
+    let websiteValid = false;
+    let websiteHost = "";
+
+    if (website && website.trim()) {
+      try {
+        const parsedWebsite = new URL(website);
+
+        if (
+          parsedWebsite.protocol === "https:" ||
+          parsedWebsite.protocol === "http:"
+        ) {
+          websiteValid = true;
+          websiteHost = parsedWebsite.hostname;
+        }
+      } catch {
+        websiteValid = false;
+      }
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
@@ -27,7 +47,7 @@ export async function POST(request: Request) {
     const prompt = `
 You are an expert job offer safety analyst.
 
-Carefully analyze the following job offer.
+Analyse the following company and job offer carefully.
 
 Company: ${company}
 Role: ${role}
@@ -43,12 +63,25 @@ Check for:
 - Unrealistic salary promises
 - Missing company information
 - Pressure tactics
+- Suspicious company or recruiter claims
+- Missing contact and address details
+
+Also provide company observations based ONLY on the
+information supplied by the user.
+
+Do not claim that you checked government registries,
+company databases, website ownership or recruiter identity.
+Do not invent facts about the company.
+If information is missing, clearly say it needs verification.
 
 Return ONLY valid JSON in this format:
 
 {
   "warnings": ["warning 1", "warning 2"],
   "recommendations": ["recommendation 1", "recommendation 2"],
+  "company_observations": [
+    "Observation based on supplied information"
+  ],
   "risk_score": 75,
   "risk_level": "HIGH RISK",
   "explanation": "Short explanation of the result"
@@ -112,6 +145,7 @@ Never claim an offer is genuine simply because no warning signs are found.
     if (
       !Array.isArray(analysis.warnings) ||
       !Array.isArray(analysis.recommendations) ||
+      !Array.isArray(analysis.company_observations) ||
       typeof analysis.risk_score !== "number" ||
       !["LOW RISK", "MEDIUM RISK", "HIGH RISK"].includes(
         analysis.risk_level
@@ -125,6 +159,20 @@ Never claim an offer is genuine simply because no warning signs are found.
       0,
       Math.min(100, analysis.risk_score)
     );
+
+    // Company verification information
+    analysis.company_verification = {
+      status: "NOT INDEPENDENTLY VERIFIED",
+      website_provided: Boolean(website),
+      website_format_valid: website
+        ? websiteValid
+        : null,
+      website_domain: websiteValid
+        ? websiteHost
+        : null,
+      message:
+        "Website format and supplied company information were reviewed. Company registration, website ownership and recruiter identity have not been independently verified."
+    };
 
     return NextResponse.json(analysis);
 

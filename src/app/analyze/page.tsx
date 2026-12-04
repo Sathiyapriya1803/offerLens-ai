@@ -5,6 +5,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "../../utils/supabase/client";
 
+interface CompanyVerification {
+  status: string;
+  website_provided: boolean;
+  website_format_valid: boolean | null;
+  website_domain: string | null;
+  message: string;
+}
+
 export default function AnalyzePage() {
   const supabase = createClient();
   const router = useRouter();
@@ -16,6 +24,10 @@ export default function AnalyzePage() {
 
   const [warnings, setWarnings] = useState<string[] | null>(null);
   const [recommendations, setRecommendations] = useState<string[]>([]);
+  const [companyObservations, setCompanyObservations] = useState<string[]>([]);
+  const [companyVerification, setCompanyVerification] =
+    useState<CompanyVerification | null>(null);
+
   const [explanation, setExplanation] = useState("");
   const [score, setScore] = useState(0);
   const [riskLevel, setRiskLevel] = useState("");
@@ -44,6 +56,9 @@ export default function AnalyzePage() {
     setAnalyzing(true);
     setAnalysisError("");
     setWarnings(null);
+    setRecommendations([]);
+    setCompanyObservations([]);
+    setCompanyVerification(null);
     setSaved(false);
     setSaveMessage("");
 
@@ -71,19 +86,30 @@ export default function AnalyzePage() {
         !Array.isArray(result.warnings) ||
         !Array.isArray(result.recommendations) ||
         typeof result.risk_score !== "number" ||
-        !["LOW RISK", "MEDIUM RISK", "HIGH RISK"].includes(result.risk_level)
+        !["LOW RISK", "MEDIUM RISK", "HIGH RISK"].includes(
+          result.risk_level
+        )
       ) {
         throw new Error("Gemini returned an invalid analysis format.");
       }
 
       setWarnings(result.warnings);
       setRecommendations(result.recommendations);
+      setCompanyObservations(
+        Array.isArray(result.company_observations)
+          ? result.company_observations
+          : []
+      );
+      setCompanyVerification(result.company_verification || null);
+
       setExplanation(result.explanation || "AI analysis completed.");
       setScore(Math.max(0, Math.min(100, result.risk_score)));
       setRiskLevel(result.risk_level);
     } catch (error: unknown) {
       setAnalysisError(
-        error instanceof Error ? error.message : "Unable to analyse the offer."
+        error instanceof Error
+          ? error.message
+          : "Unable to analyse the offer."
       );
     } finally {
       setAnalyzing(false);
@@ -138,18 +164,35 @@ export default function AnalyzePage() {
     <main className="min-h-screen bg-slate-50 px-5 py-12">
       <div className="max-w-3xl mx-auto">
 
-        <div className="flex justify-between items-center">
+        {/* Navigation */}
+        <div className="flex flex-wrap justify-between items-center gap-3">
           <a href="/" className="text-indigo-600 font-semibold">
-            ← Back to Home
+            ← Home
           </a>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="bg-red-600 hover:bg-red-700 text-white font-semibold px-5 py-2 rounded-lg"
-          >
-            Logout
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="/dashboard"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg"
+            >
+              Dashboard
+            </a>
+
+            <a
+              href="/history"
+              className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-4 py-2 rounded-lg"
+            >
+              History
+            </a>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-lg"
+            >
+              Logout
+            </button>
+          </div>
         </div>
 
         <div className="text-center mt-10 mb-10">
@@ -166,7 +209,9 @@ export default function AnalyzePage() {
           className="bg-white p-7 md:p-10 rounded-2xl shadow-lg border space-y-6"
         >
           <div>
-            <label className="font-semibold block mb-2">Company Name *</label>
+            <label className="font-semibold block mb-2">
+              Company Name *
+            </label>
             <input
               required
               value={company}
@@ -177,7 +222,9 @@ export default function AnalyzePage() {
           </div>
 
           <div>
-            <label className="font-semibold block mb-2">Job Role *</label>
+            <label className="font-semibold block mb-2">
+              Job Role *
+            </label>
             <input
               required
               value={role}
@@ -219,7 +266,9 @@ export default function AnalyzePage() {
             disabled={analyzing}
             className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold py-4 rounded-xl"
           >
-            {analyzing ? "Gemini AI is analysing..." : "Analyse My Offer →"}
+            {analyzing
+              ? "Gemini AI is analysing..."
+              : "Analyse My Offer →"}
           </button>
         </form>
 
@@ -235,8 +284,76 @@ export default function AnalyzePage() {
               AI Analysis Result
             </h2>
 
-            <p className="mt-4 text-slate-600">Company: {company}</p>
-            <p className="text-slate-600">Role: {role}</p>
+            <p className="mt-4 text-slate-600">
+              Company: {company}
+            </p>
+            <p className="text-slate-600">
+              Role: {role}
+            </p>
+
+            <div className="mt-6 rounded-xl border border-indigo-200 bg-indigo-50 p-6">
+              <h3 className="text-xl font-bold text-indigo-900">
+                Company Verification Report
+              </h3>
+
+              <p className="mt-3 font-semibold text-red-700">
+                {companyVerification?.status ||
+                  "NOT INDEPENDENTLY VERIFIED"}
+              </p>
+
+              <p className="mt-2 text-sm text-slate-700">
+                {companyVerification?.message ||
+                  "Independent company verification has not been performed."}
+              </p>
+
+              <div className="mt-4 space-y-2 text-sm text-slate-700">
+                <p>
+                  <strong>Website:</strong>{" "}
+                  {companyVerification?.website_provided
+                    ? "Provided"
+                    : "Not provided"}
+                </p>
+
+                <p>
+                  <strong>Website format:</strong>{" "}
+                  {companyVerification?.website_format_valid === null ||
+                  companyVerification?.website_format_valid === undefined
+                    ? "Not checked"
+                    : companyVerification.website_format_valid
+                    ? "Valid URL format"
+                    : "Invalid URL format"}
+                </p>
+
+                {companyVerification?.website_domain && (
+                  <p>
+                    <strong>Website domain:</strong>{" "}
+                    {companyVerification.website_domain}
+                  </p>
+                )}
+              </div>
+
+              <h4 className="mt-5 font-bold text-indigo-900">
+                Company Observations
+              </h4>
+
+              {companyObservations.length > 0 ? (
+                <ul className="mt-2 list-disc pl-5 text-slate-700 space-y-2">
+                  {companyObservations.map((item, index) => (
+                    <li key={index}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-slate-600">
+                  No company observations were returned.
+                </p>
+              )}
+
+              <p className="mt-5 text-xs text-slate-500">
+                This report reviews the information supplied and checks
+                website URL format only. It does not independently verify
+                company registration, website ownership, or recruiter identity.
+              </p>
+            </div>
 
             <div className="mt-6 rounded-xl bg-slate-50 p-6 border">
               <p className="font-semibold text-slate-700">

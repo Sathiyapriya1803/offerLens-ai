@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createClient } from "../../utils/supabase/client";
 
 type Analysis = {
@@ -14,14 +15,29 @@ type Analysis = {
 };
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [supabase] = useState(() => createClient());
   const [analyses, setAnalyses] = useState<Analysis[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
+
     async function loadDashboard() {
       try {
+        const {
+          data: { session },
+          error: sessionError,
+        } = await supabase.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!session) {
+          router.replace("/login");
+          return;
+        }
+
         const {
           data: { user },
           error: userError,
@@ -30,7 +46,7 @@ export default function DashboardPage() {
         if (userError) throw userError;
 
         if (!user) {
-          setError("Please log in to view your dashboard.");
+          router.replace("/login");
           return;
         }
 
@@ -41,18 +57,28 @@ export default function DashboardPage() {
 
         if (fetchError) throw fetchError;
 
-        setAnalyses((data || []) as Analysis[]);
+        if (active) {
+          setAnalyses((data || []) as Analysis[]);
+        }
       } catch (err: unknown) {
-        setError(
-          err instanceof Error ? err.message : "Unable to load dashboard."
-        );
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load dashboard."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     loadDashboard();
-  }, [supabase]);
+
+    return () => {
+      active = false;
+    };
+  }, [supabase, router]);
 
   const total = analyses.length;
 
